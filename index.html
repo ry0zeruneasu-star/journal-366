@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0A0A0C" />
+  <title>366 — Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Shippori Mincho"', '"Hiragino Mincho ProN"', '"Yu Mincho"', 'Georgia', 'serif'],
+            display: ['"Cormorant Garamond"', '"Shippori Mincho"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          },
+          colors: {
+            obsidian: {
+              950: '#09090B',
+              900: '#0F0F12',
+              850: '#141418',
+              800: '#1B1B21',
+              700: '#272730',
+              600: '#3A3A46'
+            },
+            ivory: {
+              50: '#F8F6F1',
+              100: '#EDEAE2',
+              300: '#B8B3A8',
+              500: '#847F76',
+              600: '#5C5852'
+            },
+            gold: {
+              200: '#E5D3B3',
+              300: '#D6BC92',
+              400: '#C8A97E',
+              500: '#B08F62',
+              700: '#6F5838'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #09090B;
+      color: #F8F6F1;
+      font-family: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+      font-feature-settings: "palt" 1;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .entry-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .safe-top {
+      padding-top: env(safe-area-inset-top);
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(200, 169, 126, 0.22);
+      border-radius: 9999px;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.2s ease-out both;
+    }
+  </style>
+</head>
+<body class="bg-obsidian-950 text-ivory-50 min-h-screen flex flex-col selection:bg-gold-400/25 selection:text-ivory-50">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 safe-top bg-obsidian-950/90 backdrop-blur-md border-b border-obsidian-700/70">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <!-- Minimal Luxury Monogram -->
+      <button type="button" id="btn-brand-home" class="flex items-center gap-3 text-left min-w-0">
+        <div class="w-8 h-8 rounded-lg border border-gold-400/50 bg-obsidian-850 flex items-center justify-center shrink-0">
+          <span class="font-display text-sm font-semibold tracking-wider text-gold-300">366</span>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-display text-lg font-medium tracking-[0.14em] text-ivory-50 leading-none">JOURNAL</span>
+            <span id="sync-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono border border-obsidian-700 bg-obsidian-900 text-ivory-500">
+              <i data-lucide="cloud" class="w-2.5 h-2.5"></i>
+              <span id="sync-badge-text">LOCAL</span>
+            </span>
+          </div>
+          <p id="header-sub" class="text-[11px] text-ivory-500 leading-none mt-1 truncate"></p>
+        </div>
+      </button>
+
+      <!-- Desktop Segmented Tabs (3 Views: 日 / 週 / 記録) -->
+      <nav class="hidden md:flex items-center bg-obsidian-900 p-1 rounded-xl border border-obsidian-700/80" aria-label="表示切替">
+        <button type="button" data-tab="day" class="tab-btn px-4 py-1.5 rounded-lg text-xs tracking-widest transition-all flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i><span>日</span>
+        </button>
+        <button type="button" data-tab="week" class="tab-btn px-4 py-1.5 rounded-lg text-xs tracking-widest transition-all flex items-center gap-1.5">
+          <i data-lucide="columns-3" class="w-3.5 h-3.5"></i><span>週</span>
+        </button>
+        <button type="button" data-tab="archive" class="tab-btn px-4 py-1.5 rounded-lg text-xs tracking-widest transition-all flex items-center gap-1.5">
+          <i data-lucide="disc" class="w-3.5 h-3.5"></i><span>全期間</span>
+        </button>
+      </nav>
+
+      <!-- Utility Actions (Touch-friendly 40px+ targets) -->
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" id="btn-open-cal-sheet" title="カレンダーを開く" class="lg:hidden w-10 h-10 rounded-xl text-ivory-300 hover:text-gold-300 hover:bg-obsidian-800 flex items-center justify-center transition-colors">
+          <i data-lucide="calendar" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="btn-open-share" title="1枚の画像にして共有" class="w-10 h-10 rounded-xl text-ivory-300 hover:text-gold-300 hover:bg-obsidian-800 flex items-center justify-center transition-colors">
+          <i data-lucide="share" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="btn-open-search" title="全366ファイルを検索" class="w-10 h-10 rounded-xl text-ivory-300 hover:text-gold-300 hover:bg-obsidian-800 flex items-center justify-center transition-colors">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="btn-open-icloud" title="iCloud Drive同期・設定" class="h-10 px-2.5 sm:px-3 rounded-xl text-xs border border-obsidian-700 bg-obsidian-900 text-ivory-100 hover:border-gold-400/60 flex items-center gap-1.5 transition-colors">
+          <i data-lucide="cloud" class="w-3.5 h-3.5 text-gold-400"></i>
+          <span class="hidden sm:inline tracking-wider">iCloud</span>
+        </button>
+        <button type="button" id="btn-toggle-lock" title="ロックする" class="hidden w-10 h-10 rounded-xl text-ivory-300 hover:text-gold-300 hover:bg-obsidian-800 items-center justify-center transition-colors">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-28 md:pb-10">
+
+    <!-- ==================== TAB 1: DAY ==================== -->
+    <section id="panel-day" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Pane: Desktop Calendar & Stats (Hidden on mobile; mobile uses Calendar Sheet) -->
+      <aside class="hidden lg:block lg:col-span-3 space-y-4">
+        <div class="bg-obsidian-900 border border-obsidian-700/80 rounded-2xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <button type="button" id="btn-cal-prev-m" class="w-8 h-8 rounded-lg hover:bg-obsidian-800 flex items-center justify-center text-ivory-300" aria-label="前の月">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <span id="cal-month-label" class="text-sm tracking-widest text-ivory-100"></span>
+            <button type="button" id="btn-cal-next-m" class="w-8 h-8 rounded-lg hover:bg-obsidian-800 flex items-center justify-center text-ivory-300" aria-label="次の月">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-7 text-center text-[10px] text-ivory-500">
+            <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+          </div>
+          <div id="mini-cal-grid" class="grid grid-cols-7 gap-1"></div>
+
+          <button type="button" id="btn-jump-today" class="w-full py-2.5 rounded-xl text-xs tracking-wider border border-obsidian-700 hover:border-gold-400/60 text-ivory-300 hover:text-gold-300 transition-colors">
+            今日へ戻る（<span id="today-md-label" class="font-mono"></span>）
+          </button>
+
+          <div class="pt-3 border-t border-obsidian-800 space-y-2 text-xs">
+            <div class="flex justify-between text-ivory-500">
+              <span>書いた日数</span>
+              <span id="side-stat-days" class="font-mono text-ivory-100">0 / 366</span>
+            </div>
+            <div class="flex justify-between text-ivory-500">
+              <span>総エントリ数</span>
+              <span id="side-stat-entries" class="font-mono text-ivory-100">0</span>
+            </div>
+            <div class="flex justify-between text-ivory-500">
+              <span>連続記録</span>
+              <span id="side-stat-streak" class="font-mono text-gold-300">0日</span>
+            </div>
+            <div class="flex justify-between text-ivory-500">
+              <span>ファイル総数</span>
+              <span class="font-mono text-ivory-100">366</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Pane: Active Day File (MM-DD.md) -->
+      <div class="lg:col-span-6 space-y-4">
+        <div class="bg-obsidian-900 border border-obsidian-700/80 rounded-2xl p-4 sm:p-6 space-y-5">
+          <!-- File Date Header -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-baseline gap-3 flex-wrap">
+                <h1 id="day-md-heading" class="font-display text-4xl sm:text-5xl font-medium tracking-wider text-ivory-50 leading-none"></h1>
+                <span id="day-kanji-date" class="text-xs sm:text-sm tracking-[0.2em] text-ivory-300"></span>
+              </div>
+              <div class="flex items-center gap-2 mt-2.5 flex-wrap text-[11px] text-ivory-500">
+                <span id="day-filename-chip" class="font-mono px-2 py-0.5 rounded bg-obsidian-800 border border-obsidian-700 text-gold-300"></span>
+                <span id="day-years-summary"></span>
+                <span id="day-char-total" class="font-mono text-ivory-400"></span>
+                <span id="day-of-year-label" class="font-mono text-ivory-600"></span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" id="btn-prev-day" title="前の日" class="w-9 h-9 rounded-xl border border-obsidian-700 hover:border-gold-400/50 hover:bg-obsidian-800 flex items-center justify-center text-ivory-300 transition-colors">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button type="button" id="btn-next-day" title="次の日" class="w-9 h-9 rounded-xl border border-obsidian-700 hover:border-gold-400/50 hover:bg-obsidian-800 flex items-center justify-center text-ivory-300 transition-colors">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+              <button type="button" id="btn-toggle-md-view" title="生の.mdファイルを表示" class="w-9 h-9 rounded-xl border border-obsidian-700 hover:border-gold-400/50 hover:bg-obsidian-800 flex items-center justify-center text-ivory-300 transition-colors">
+                <i data-lucide="code-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Year Filter Pills -->
+          <div id="year-filter-pills" class="flex items-center gap-1.5 flex-wrap"></div>
+
+          <!-- Raw Markdown Panel (Toggle) -->
+          <div id="raw-md-box" class="hidden bg-obsidian-950 border border-obsidian-700 rounded-xl p-4 space-y-2.5 animate-fade-up">
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span id="raw-md-path" class="font-mono text-gold-400 truncate"></span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="btn-copy-raw-md" class="px-2.5 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-[11px] text-ivory-100">コピー</button>
+                <button type="button" id="btn-dl-raw-md" class="px-2.5 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-[11px] text-ivory-100">.md保存</button>
+              </div>
+            </div>
+            <pre id="raw-md-code" class="font-mono text-xs leading-relaxed whitespace-pre-wrap overflow-x-auto text-ivory-300 max-h-72 overflow-y-auto"></pre>
+          </div>
+
+          <!-- Inline Composer (16px font on mobile to prevent iOS Safari zoom) -->
+          <form id="inline-composer" class="bg-obsidian-950 border border-obsidian-700/90 focus-within:border-gold-400/60 rounded-2xl p-3.5 sm:p-4 space-y-3 transition-colors">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs text-gold-400">##</span>
+                <label for="composer-year" class="sr-only">年</label>
+                <select id="composer-year" class="bg-obsidian-850 border border-obsidian-700 rounded-lg px-2.5 py-1.5 text-base sm:text-xs font-mono text-ivory-100 focus:outline-none focus:border-gold-400"></select>
+                <label for="composer-time" class="sr-only">時刻</label>
+                <input type="time" id="composer-time" class="bg-obsidian-850 border border-obsidian-700 rounded-lg px-2.5 py-1.5 text-base sm:text-xs font-mono text-ivory-300 focus:outline-none focus:border-gold-400" />
+              </div>
+              <button type="button" id="btn-insert-tag-hint" class="text-[11px] text-ivory-500 hover:text-gold-300 transition-colors">
+                #タグ を追加
+              </button>
+            </div>
+
+            <textarea id="composer-text" rows="3" placeholder="今日の記録を書き足す…" class="w-full bg-transparent text-base sm:text-sm leading-relaxed text-ivory-50 placeholder:text-ivory-600 focus:outline-none resize-y"></textarea>
+
+            <div class="flex items-center justify-between pt-2 border-t border-obsidian-800 gap-2">
+              <div class="flex items-center gap-2.5">
+                <label class="cursor-pointer h-9 px-3 rounded-xl text-xs text-ivory-300 hover:text-gold-300 hover:bg-obsidian-800 flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="image-plus" class="w-4 h-4 text-gold-400"></i>
+                  <span>写真</span>
+                  <input type="file" id="composer-photo-input" accept="image/*" multiple class="hidden" />
+                </label>
+                <span id="composer-char-count" class="text-[11px] font-mono text-ivory-500">0字</span>
+                <span id="draft-status" class="hidden text-[10px] font-mono text-gold-400/80">下書き保存済</span>
+              </div>
+              <button type="submit" class="h-10 px-4 sm:px-5 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 text-xs font-semibold tracking-wider flex items-center gap-1.5 transition-colors">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>書き足す</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Entries Rendered by Year -->
+          <div id="day-entries-stream" class="space-y-6"></div>
+        </div>
+      </div>
+
+      <!-- Right Pane: Past Today Cards -->
+      <aside class="lg:col-span-3 space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs tracking-[0.18em] text-ivory-500">過去の今日</h2>
+          <button type="button" id="btn-show-all-years" class="text-[11px] text-gold-400 hover:underline">すべて表示</button>
+        </div>
+        <div id="past-today-cards" class="space-y-2.5"></div>
+      </aside>
+    </section>
+
+    <!-- ==================== TAB 2: WEEK COMPARISON ==================== -->
+    <section id="panel-week" class="hidden space-y-4">
+      <div class="bg-obsidian-900 border border-obsidian-700/80 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="font-mono text-[10px] tracking-[0.2em] text-gold-400">WEEKLY OVERVIEW</p>
+            <h2 id="week-range-title" class="font-display text-2xl sm:text-3xl font-medium tracking-wider text-ivory-50 mt-0.5"></h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-prev-week" class="h-9 px-3 rounded-xl border border-obsidian-700 text-xs text-ivory-300 hover:border-gold-400/50">前の週</button>
+            <button type="button" id="btn-this-week" class="h-9 px-3 rounded-xl border border-obsidian-700 text-xs text-ivory-300 hover:border-gold-400/50">今週</button>
+            <button type="button" id="btn-next-week" class="h-9 px-3 rounded-xl border border-obsidian-700 text-xs text-ivory-300 hover:border-gold-400/50">次の週</button>
+          </div>
+        </div>
+        <div id="week-matrix" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ARCHIVE (RINGS & 366 HEATMAP) ==================== -->
+    <section id="panel-archive" class="hidden space-y-5">
+      <div class="bg-obsidian-900 border border-obsidian-700/80 rounded-2xl p-5 sm:p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-obsidian-800 pb-4">
+          <div>
+            <p class="font-mono text-[10px] tracking-[0.2em] text-gold-400">ALL TIME ARCHIVE</p>
+            <h2 id="rings-year-span" class="font-display text-3xl sm:text-4xl font-medium tracking-wider text-ivory-50 mt-1"></h2>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 text-right">
+            <div>
+              <p class="text-[11px] text-ivory-500">連続記録</p>
+              <p id="ring-stat-streak" class="text-lg sm:text-xl font-mono text-gold-300 mt-0.5"></p>
+            </div>
+            <div>
+              <p class="text-[11px] text-ivory-500">記録年数</p>
+              <p id="ring-stat-years" class="text-lg sm:text-xl font-mono text-ivory-50 mt-0.5"></p>
+            </div>
+            <div>
+              <p class="text-[11px] text-ivory-500">書いた日数</p>
+              <p id="ring-stat-total-days" class="text-lg sm:text-xl font-mono text-ivory-50 mt-0.5"></p>
+            </div>
+            <div>
+              <p class="text-[11px] text-ivory-500">総文字数</p>
+              <p id="ring-stat-chars" class="text-lg sm:text-xl font-mono text-ivory-50 mt-0.5"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-6 flex flex-col items-center">
+            <div id="tree-ring-svg-wrap" class="w-full max-w-[280px] aspect-square flex items-center justify-center"></div>
+            <p class="text-[11px] text-ivory-500 mt-1">1年ごとに1周のリングが外へ広がります</p>
+          </div>
+          <div class="md:col-span-6 space-y-3">
+            <h3 class="text-xs tracking-[0.16em] text-ivory-500">年ごとの記録</h3>
+            <div id="ring-years-legend" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12-Month 366-File Heatmap -->
+      <div class="bg-obsidian-900 border border-obsidian-700/80 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm tracking-wider text-ivory-100">全366ファイル</h3>
+            <p class="text-xs text-ivory-500 mt-0.5">タップするとその日のファイルを開きます</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-[10px] font-mono text-ivory-500">
+            <span>0</span>
+            <span class="w-3 h-3 rounded-xs bg-obsidian-800 border border-obsidian-700"></span>
+            <span class="w-3 h-3 rounded-xs bg-gold-700/50"></span>
+            <span class="w-3 h-3 rounded-xs bg-gold-500/80"></span>
+            <span class="w-3 h-3 rounded-xs bg-gold-400"></span>
+            <span class="w-3 h-3 rounded-xs bg-gold-200"></span>
+            <span>4+</span>
+          </div>
+        </div>
+        <div id="heatmap-366-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation (Safe-area aware, 3 tabs) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-obsidian-950/95 backdrop-blur-md border-t border-obsidian-700/80 px-4 pt-1.5 safe-bottom flex justify-around" aria-label="モバイルメニュー">
+    <button type="button" data-tab="day" class="mob-tab-btn flex flex-col items-center justify-center gap-1 min-w-[72px] py-1.5 rounded-xl text-[11px] tracking-wider">
+      <i data-lucide="book-open" class="w-5 h-5"></i><span>日</span>
+    </button>
+    <button type="button" data-tab="week" class="mob-tab-btn flex flex-col items-center justify-center gap-1 min-w-[72px] py-1.5 rounded-xl text-[11px] tracking-wider">
+      <i data-lucide="columns-3" class="w-5 h-5"></i><span>週</span>
+    </button>
+    <button type="button" data-tab="archive" class="mob-tab-btn flex flex-col items-center justify-center gap-1 min-w-[72px] py-1.5 rounded-xl text-[11px] tracking-wider">
+      <i data-lucide="disc" class="w-5 h-5"></i><span>全期間</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MOBILE CALENDAR BOTTOM SHEET ==================== -->
+  <div id="cal-sheet-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end justify-center">
+    <div class="bg-obsidian-900 w-full max-w-md rounded-t-3xl border-t border-obsidian-700 p-5 safe-bottom space-y-4 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <button type="button" id="btn-mob-cal-prev" class="w-10 h-10 rounded-xl bg-obsidian-850 flex items-center justify-center text-ivory-300" aria-label="前の月">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <span id="mob-cal-month-label" class="text-base tracking-[0.2em] text-ivory-50"></span>
+        <button type="button" id="btn-mob-cal-next" class="w-10 h-10 rounded-xl bg-obsidian-850 flex items-center justify-center text-ivory-300" aria-label="次の月">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-7 text-center text-[11px] text-ivory-500">
+        <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+      </div>
+      <div id="mob-cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="btn-mob-jump-today" class="flex-1 h-11 rounded-xl border border-obsidian-700 text-xs tracking-wider text-gold-300">今日へ戻る</button>
+        <button type="button" id="btn-close-cal-sheet" class="h-11 px-5 rounded-xl bg-obsidian-800 text-xs text-ivory-300">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SHARE AS 1 IMAGE ==================== -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-obsidian-900 w-full sm:max-w-4xl max-h-[92vh] rounded-t-3xl sm:rounded-2xl shadow-2xl border border-obsidian-700 flex flex-col overflow-hidden animate-fade-up">
+      <div class="px-5 py-3.5 border-b border-obsidian-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-medium tracking-wider text-ivory-50">1日の記録を、1枚の画像に</h2>
+          <p class="text-[11px] text-ivory-500 mt-0.5">見せたくない段落はタップで外せます</p>
+        </div>
+        <button type="button" id="btn-close-share" class="w-9 h-9 rounded-xl text-ivory-400 hover:bg-obsidian-800 flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 grid grid-cols-1 md:grid-cols-12 gap-5">
+        <div class="md:col-span-7 flex flex-col items-center justify-center bg-obsidian-950 rounded-2xl p-4 border border-obsidian-800">
+          <canvas id="share-canvas" width="760" height="980" class="w-full max-w-[340px] h-auto rounded-xl shadow-2xl border border-obsidian-700"></canvas>
+        </div>
+
+        <div class="md:col-span-5 space-y-4 text-xs">
+          <div class="space-y-1.5">
+            <span class="text-ivory-500 tracking-wider">テンプレート</span>
+            <div id="share-template-grid" class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-tpl="ring" class="tpl-btn h-10 rounded-xl border">リング</button>
+              <button type="button" data-tpl="himekuri" class="tpl-btn h-10 rounded-xl border">日めくり</button>
+              <button type="button" data-tpl="tategaki" class="tpl-btn h-10 rounded-xl border">縦書き</button>
+              <button type="button" data-tpl="letter" class="tpl-btn h-10 rounded-xl border">手紙</button>
+              <button type="button" data-tpl="editorial" class="tpl-btn h-10 rounded-xl border">装丁</button>
+              <button type="button" data-tpl="minimal" class="tpl-btn h-10 rounded-xl border">余白</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <span class="text-ivory-500 tracking-wider">配色</span>
+            <div id="share-palette-grid" class="flex items-center gap-2">
+              <button type="button" data-pal="obsidian" class="pal-btn h-9 px-3.5 rounded-xl border">漆黒</button>
+              <button type="button" data-pal="washi" class="pal-btn h-9 px-3.5 rounded-xl border">生成り</button>
+              <button type="button" data-pal="white" class="pal-btn h-9 px-3.5 rounded-xl border">白</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-ivory-500 tracking-wider">載せる段落</span>
+              <span id="share-para-count" class="font-mono text-ivory-500"></span>
+            </div>
+            <div id="share-para-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+          </div>
+
+          <button type="button" id="btn-download-share-img" class="w-full h-11 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold tracking-wider flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>PNG画像を保存</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SEARCH ==================== -->
+  <div id="search-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-start justify-center p-4 pt-12">
+    <div class="bg-obsidian-900 w-full max-w-xl max-h-[80vh] rounded-2xl shadow-2xl border border-obsidian-700 flex flex-col overflow-hidden animate-fade-up">
+      <div class="p-3.5 border-b border-obsidian-800 flex items-center gap-2.5">
+        <i data-lucide="search" class="w-4 h-4 text-ivory-500 shrink-0"></i>
+        <input type="text" id="global-search-input" placeholder="全366ファイルから検索…" class="flex-1 bg-transparent text-base sm:text-sm text-ivory-50 placeholder:text-ivory-600 focus:outline-none" />
+        <button type="button" id="btn-close-search" class="w-8 h-8 rounded-lg text-ivory-400 hover:bg-obsidian-800 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="global-search-results" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: iCLOUD & SETTINGS ==================== -->
+  <div id="icloud-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-obsidian-900 w-full sm:max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-2xl shadow-2xl border border-obsidian-700 flex flex-col overflow-hidden animate-fade-up">
+      <div class="px-5 py-3.5 border-b border-obsidian-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cloud" class="w-4 h-4 text-gold-400"></i>
+          <h2 class="text-sm font-medium tracking-wider">iCloud Drive 同期 &amp; 設定</h2>
+        </div>
+        <button type="button" id="btn-close-icloud" class="w-9 h-9 rounded-xl text-ivory-400 hover:bg-obsidian-800 flex items-center justify-center">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 safe-bottom overflow-y-auto space-y-4 text-sm">
+        <div class="p-4 rounded-2xl bg-obsidian-950 border border-obsidian-800 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-medium flex items-center gap-1.5 text-ivory-100">
+              <i data-lucide="folder-sync" class="w-4 h-4 text-gold-400"></i>
+              <span>iCloud Drive フォルダと直接同期</span>
+            </h3>
+            <span id="folder-status-chip" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-obsidian-800 text-ivory-400">未接続</span>
+          </div>
+          <p class="text-xs text-ivory-500 leading-relaxed">
+            中身は <code class="font-mono text-gold-300">01-01.md</code>〜<code class="font-mono text-gold-300">12-31.md</code> の366ファイルのみ。外部サーバーには送信されません。
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-connect-folder" class="h-10 px-4 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+              <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+              <span>フォルダを選択</span>
+            </button>
+            <button type="button" id="btn-sync-folder-now" class="hidden h-10 px-4 rounded-xl border border-gold-400/50 text-gold-300 text-xs flex items-center gap-1.5 hover:bg-obsidian-800">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>今すぐ全件同期</span>
+            </button>
+          </div>
+          <p id="folder-hint-text" class="text-[11px] text-ivory-600 leading-relaxed"></p>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs text-ivory-500 tracking-wider">書き出し・読み込み（.md）</h3>
+          <button type="button" id="btn-zip-all366" class="w-full px-4 py-3 rounded-xl border border-obsidian-700 hover:border-gold-400/50 flex items-center justify-between text-left transition-colors">
+            <div>
+              <div class="text-xs text-ivory-100">全366個の .md ファイルをZIP書き出し</div>
+              <div class="text-[11px] text-ivory-500 mt-0.5">iCloud Drive にそのまま置いて使える一式</div>
+            </div>
+            <span class="font-mono text-xs text-gold-400">.zip</span>
+          </button>
+
+          <label class="w-full px-4 py-3 rounded-xl border border-obsidian-700 hover:border-gold-400/50 flex items-center justify-between cursor-pointer transition-colors">
+            <div>
+              <div class="text-xs text-ivory-100">iCloud フォルダの .md を一括読み込み</div>
+              <div class="text-[11px] text-ivory-500 mt-0.5">MM-DD.md ファイルをまとめて取り込み</div>
+            </div>
+            <span class="text-xs text-gold-400">選択</span>
+            <input type="file" id="import-md-folder" webkitdirectory multiple accept=".md,.txt" class="hidden" />
+          </label>
+        </div>
+
+        <div class="p-4 rounded-2xl border border-obsidian-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-gold-400"></i>
+              <span class="text-xs text-ivory-100">パスコードロック（4桁）</span>
+            </div>
+            <span id="lock-status-label" class="text-[11px] font-mono text-ivory-500">OFF</span>
+          </div>
+          <div class="flex gap-2">
+            <input type="password" id="passcode-input" maxlength="4" inputmode="numeric" placeholder="4桁の数字" class="flex-1 h-10 px-3 text-base sm:text-xs font-mono bg-obsidian-950 border border-obsidian-700 rounded-xl text-ivory-100 focus:outline-none focus:border-gold-400" />
+            <button type="button" id="btn-save-passcode" class="h-10 px-4 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-ivory-100 text-xs">設定</button>
+            <button type="button" id="btn-clear-passcode" class="hidden h-10 px-3 rounded-xl border border-obsidian-700 text-xs text-rose-400">解除</button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-obsidian-800 flex items-center justify-between">
+          <span class="text-[11px] text-ivory-600">ローカル完結・アカウント不要</span>
+          <button type="button" id="btn-reset-all" class="text-xs text-rose-400 hover:underline">全データを初期化</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT PARAGRAPH ==================== -->
+  <div id="edit-para-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-obsidian-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-obsidian-700 p-5 safe-bottom space-y-3 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 id="edit-para-title" class="text-sm text-ivory-100">段落を編集</h3>
+        <button type="button" id="btn-close-edit-para" class="w-8 h-8 rounded-lg text-ivory-400 hover:bg-obsidian-800 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <label for="edit-para-time" class="text-ivory-500">時刻:</label>
+        <input type="time" id="edit-para-time" class="px-2.5 py-1.5 rounded-lg border border-obsidian-700 bg-obsidian-950 font-mono text-base sm:text-xs text-ivory-100" />
+      </div>
+      <textarea id="edit-para-text" rows="5" class="w-full p-3.5 text-base sm:text-sm rounded-xl border border-obsidian-700 bg-obsidian-950 text-ivory-50 focus:outline-none focus:border-gold-400"></textarea>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btn-cancel-edit-para" class="h-10 px-4 rounded-xl text-xs text-ivory-400 hover:bg-obsidian-800">キャンセル</button>
+        <button type="button" id="btn-save-edit-para" class="h-10 px-5 rounded-xl text-xs font-semibold bg-gold-400 hover:bg-gold-300 text-obsidian-950">更新</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PHOTO LIGHTBOX ==================== -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-3xl flex items-center justify-between text-ivory-100 mb-3 text-xs">
+      <span id="lightbox-caption" class="font-mono text-ivory-300"></span>
+      <button type="button" id="btn-close-lightbox" class="h-9 px-4 rounded-full bg-obsidian-800 border border-obsidian-700 hover:border-gold-400">閉じる</button>
+    </div>
+    <img id="lightbox-img" alt="拡大写真" class="max-h-[80vh] max-w-full rounded-xl object-contain" />
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 w-full max-w-sm rounded-2xl shadow-2xl border border-obsidian-700 p-5 space-y-4 animate-fade-up">
+      <div class="space-y-1.5">
+        <h3 id="confirm-title" class="text-sm text-ivory-50">確認</h3>
+        <p id="confirm-msg" class="text-xs text-ivory-400 leading-relaxed"></p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btn-confirm-no" class="h-9 px-4 rounded-xl text-xs text-ivory-400 hover:bg-obsidian-800">やめる</button>
+        <button type="button" id="btn-confirm-yes" class="h-9 px-4 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOCK SCREEN ==================== -->
+  <div id="lock-screen" class="hidden fixed inset-0 z-50 bg-obsidian-950 flex flex-col items-center justify-center p-6">
+    <div class="w-full max-w-xs text-center space-y-5">
+      <div class="w-14 h-14 rounded-2xl border border-gold-400/50 bg-obsidian-900 text-gold-300 mx-auto flex items-center justify-center">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h2 class="font-display text-xl tracking-[0.2em] text-ivory-50">LOCKED</h2>
+        <p class="text-xs text-ivory-500 mt-1">4桁のパスコードを入力してください</p>
+      </div>
+      <form id="unlock-form" class="space-y-3">
+        <input type="password" id="unlock-input" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full text-center tracking-[0.6em] text-xl font-mono py-3 rounded-xl border border-obsidian-700 bg-obsidian-900 text-ivory-50 focus:outline-none focus:border-gold-400" />
+        <p id="unlock-error" class="hidden text-xs text-rose-400">パスコードが違います</p>
+        <button type="submit" class="w-full h-11 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 text-xs font-semibold tracking-widest">解除</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-obsidian-800 border border-gold-400/40 text-ivory-50 text-xs tracking-wider shadow-2xl"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'journal_366_obsidian_v1';
+      const PASSCODE_KEY = 'journal_366_passcode_v1';
+      const DRAFTS_KEY = 'journal_366_drafts_v1';
+
+      // 366 days (leap year: 01-01 .. 12-31 including 02-29)
+      const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      const ALL_366 = [];
+      for (let m = 1; m <= 12; m++) {
+        for (let d = 1; d <= DAYS_IN_MONTH[m - 1]; d++) {
+          ALL_366.push(`${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+        }
+      }
+
+      const KANJI_NUM = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+      function toKanjiNumber(n) {
+        if (n < 10) return KANJI_NUM[n];
+        if (n === 10) return '十';
+        if (n < 20) return '十' + KANJI_NUM[n - 10];
+        const tens = Math.floor(n / 10);
+        const ones = n % 10;
+        return (tens > 1 ? KANJI_NUM[tens] : '') + '十' + (ones ? KANJI_NUM[ones] : '');
+      }
+      function formatKanjiMD(md) {
+        const [m, d] = md.split('-').map(Number);
+        return `${toKanjiNumber(m)}月${toKanjiNumber(d)}日`;
+      }
+      function getWeekdayJP(year, md) {
+        const [m, d] = md.split('-').map(Number);
+        const dt = new Date(year, m - 1, d);
+        if (dt.getMonth() !== m - 1 || dt.getDate() !== d) return '';
+        return ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'][dt.getDay()];
+      }
+      function offsetMD(md, delta) {
+        const idx = ALL_366.indexOf(md);
+        return ALL_366[(idx + delta + ALL_366.length) % ALL_366.length];
+      }
+
+      const now = new Date();
+      const TODAY_Y = now.getFullYear();
+      const TODAY_M = now.getMonth() + 1;
+      const TODAY_D = now.getDate();
+      const TODAY_MD = `${String(TODAY_M).padStart(2, '0')}-${String(TODAY_D).padStart(2, '0')}`;
+      function currentHHMM() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      // Markdown Serializer / Parser (1 day = 1 .md file)
+      function serializeMD(md, yearsObj) {
+        const years = Object.keys(yearsObj || {}).sort((a, b) => Number(b) - Number(a));
+        const lines = [`# ${md}`];
+        if (years.length === 0) {
+          lines.push('');
+          return lines.join('\n');
+        }
+        years.forEach(yr => {
+          const yData = yearsObj[yr];
+          const paras = (yData && yData.paragraphs) || [];
+          if (paras.length === 0) return;
+          lines.push('', `## ${yr}`);
+          paras.forEach(p => {
+            const prefix = p.time ? `${p.time} ` : '';
+            lines.push(`${prefix}${p.text}`);
+          });
+        });
+        return lines.join('\n') + '\n';
+      }
+
+      function parseMD(text) {
+        const yearsObj = {};
+        const sections = text.split(/^##\s+(\d{4})(?:年)?\s*$/m);
+        for (let i = 1; i < sections.length; i += 2) {
+          const yr = sections[i];
+          const body = (sections[i + 1] || '').trim();
+          const paragraphs = [];
+          body.split('\n').forEach((line, idx) => {
+            const trimmed = line.trim();
+            if (!trimmed || trimmed === '---' || trimmed.startsWith('<!--')) return;
+            const m = trimmed.match(/^(\d{2}:\d{2})\s+(.*)$/);
+            if (m) {
+              paragraphs.push({ id: `imp-${yr}-${idx}-${Math.random().toString(36).slice(2, 6)}`, time: m[1], text: m[2] });
+            } else {
+              paragraphs.push({ id: `imp-${yr}-${idx}-${Math.random().toString(36).slice(2, 6)}`, time: '', text: trimmed });
+            }
+          });
+          if (paragraphs.length > 0) {
+            yearsObj[yr] = { paragraphs, photos: [] };
+          }
+        }
+        return yearsObj;
+      }
+
+      // Pure-JS STORE ZIP Builder
+      function buildZip(entries) {
+        const enc = new TextEncoder();
+        const table = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          table[i] = c >>> 0;
+        }
+        const crc32 = bytes => {
+          let c = 0xffffffff;
+          for (let i = 0; i < bytes.length; i++) c = table[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+          return (c ^ 0xffffffff) >>> 0;
+        };
+        const locals = [], centrals = [];
+        let offset = 0;
+        entries.forEach(({ name, content }) => {
+          const nb = enc.encode(name), db = enc.encode(content), crc = crc32(db);
+          const lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+          lv.setUint32(14, crc, true); lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true);
+          lv.setUint16(26, nb.length, true); lh.set(nb, 30);
+          locals.push(lh, db);
+
+          const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+          cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+          cv.setUint32(16, crc, true); cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true);
+          cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); ch.set(nb, 46);
+          centrals.push(ch);
+          offset += lh.length + db.length;
+        });
+        const cSize = centrals.reduce((s, a) => s + a.length, 0);
+        const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, cSize, true); ev.setUint32(16, offset, true);
+        return new Blob([...locals, ...centrals, eocd], { type: 'application/zip' });
+      }
+
+      // Safe localStorage (Starts completely clean with {} — zero sample data)
+      function loadFiles() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+          }
+        } catch (e) {}
+        return {};
+      }
+      function saveFiles(files) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(files)); }
+        catch (e) { showToast('保存容量の上限です'); }
+      }
+      function getPasscode() {
+        try { return localStorage.getItem(PASSCODE_KEY) || ''; } catch (e) { return ''; }
+      }
+      function setPasscode(code) {
+        try {
+          if (code) localStorage.setItem(PASSCODE_KEY, code);
+          else localStorage.removeItem(PASSCODE_KEY);
+        } catch (e) {}
+      }
+      function loadDrafts() {
+        try {
+          const raw = localStorage.getItem(DRAFTS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+          }
+        } catch (e) {}
+        return {};
+      }
+      function saveDrafts(drafts) {
+        try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts)); } catch (e) {}
+      }
+
+      const state = {
+        files: loadFiles(),
+        drafts: loadDrafts(),
+        activeTab: 'day',
+        selectedMD: TODAY_MD,
+        calMonth: TODAY_M,
+        selectedYearFilter: 'all',
+        showRawMd: false,
+        weekAnchorMD: TODAY_MD,
+        dirHandle: null,
+        shareTemplate: 'ring',
+        sharePalette: 'obsidian',
+        shareItems: [],
+        editingPara: null,
+        confirmCb: null
+      };
+
+      const $ = id => document.getElementById(id);
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function highlightTagsHtml(text) {
+        return esc(text).replace(/(#[^\s#]+)/g, '<span class="text-gold-400">$1</span>');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      async function syncDayToDir(md) {
+        if (!state.dirHandle) return;
+        try {
+          const fh = await state.dirHandle.getFileHandle(`${md}.md`, { create: true });
+          const w = await fh.createWritable();
+          await w.write(serializeMD(md, state.files[md] || {}));
+          await w.close();
+        } catch (e) {
+          showToast('フォルダへの書き込みに失敗しました');
+        }
+      }
+
+      function computeStats() {
+        let filledDays = 0;
+        let totalEntries = 0;
+        let totalChars = 0;
+        const yearCounts = {};
+        const allFlat = [];
+
+        ALL_366.forEach(md => {
+          const yObj = state.files[md];
+          if (!yObj) return;
+          const yrs = Object.keys(yObj).filter(y => yObj[y] && (yObj[y].paragraphs || []).length > 0);
+          if (yrs.length > 0) filledDays++;
+          yrs.forEach(y => {
+            totalEntries++;
+            yearCounts[y] = (yearCounts[y] || 0) + 1;
+            const paras = yObj[y].paragraphs || [];
+            paras.forEach(p => { totalChars += (p.text || '').length; });
+            allFlat.push({ md, year: Number(y), paragraphs: paras, photos: yObj[y].photos || [] });
+          });
+        });
+
+        const yearsSorted = Object.keys(yearCounts).map(Number).sort((a, b) => b - a);
+        const streak = computeStreak();
+        return { filledDays, totalEntries, totalChars, yearCounts, yearsSorted, allFlat, streak };
+      }
+
+      function hasEntryOnDate(dt) {
+        const y = String(dt.getFullYear());
+        const md = `${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        const entry = state.files[md] && state.files[md][y];
+        return !!(entry && (entry.paragraphs || []).length > 0);
+      }
+
+      function computeStreak() {
+        const cursor = new Date(TODAY_Y, TODAY_M - 1, TODAY_D);
+        if (!hasEntryOnDate(cursor)) {
+          cursor.setDate(cursor.getDate() - 1);
+        }
+        let streak = 0;
+        while (hasEntryOnDate(cursor)) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+          if (streak > 3660) break;
+        }
+        return streak;
+      }
+
+      function updateHeaderMeta() {
+        const streak = computeStreak();
+        const base = `${TODAY_Y} · ${formatKanjiMD(TODAY_MD)}`;
+        $('header-sub').innerHTML = streak > 0
+          ? `${esc(base)} <span class="text-gold-400/90 font-mono ml-1">${streak}日連続</span>`
+          : esc(base);
+      }
+
+      function updateLockUI() {
+        const hasCode = !!getPasscode();
+        $('btn-toggle-lock').classList.toggle('hidden', !hasCode);
+        $('btn-toggle-lock').classList.toggle('flex', hasCode);
+        $('lock-status-label').textContent = hasCode ? 'ON' : 'OFF';
+        $('btn-clear-passcode').classList.toggle('hidden', !hasCode);
+      }
+
+      function updateSyncUI() {
+        if (state.dirHandle) {
+          $('sync-badge-text').textContent = state.dirHandle.name;
+          $('sync-badge').classList.add('border-gold-400/50', 'text-gold-300');
+          $('folder-status-chip').textContent = `接続中: ${state.dirHandle.name}`;
+          $('btn-sync-folder-now').classList.remove('hidden');
+        } else {
+          $('sync-badge-text').textContent = 'LOCAL';
+          $('folder-status-chip').textContent = '未接続';
+          $('btn-sync-folder-now').classList.add('hidden');
+        }
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        ['day', 'week', 'archive'].forEach(t => {
+          $(`panel-${t}`).classList.toggle('hidden', t !== tab);
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('bg-obsidian-800', active);
+          btn.classList.toggle('text-gold-300', active);
+          btn.classList.toggle('text-ivory-500', !active);
+        });
+
+        document.querySelectorAll('.mob-tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('text-gold-300', active);
+          btn.classList.toggle('text-ivory-500', !active);
+        });
+
+        if (tab === 'day') renderDayPanel();
+        if (tab === 'week') renderWeekPanel();
+        if (tab === 'archive') renderArchivePanel();
+      }
+
+      // Calendar Grid Builder (shared by Desktop Sidebar & Mobile Sheet)
+      function buildCalendarCellsHtml(month, compact) {
+        const maxD = DAYS_IN_MONTH[month - 1];
+        const firstW = new Date(TODAY_Y, month - 1, 1).getDay();
+        const cells = [];
+        for (let i = 0; i < firstW; i++) cells.push('<div></div>');
+
+        for (let d = 1; d <= maxD; d++) {
+          const md = `${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const yObj = state.files[md] || {};
+          const count = Object.keys(yObj).filter(y => (yObj[y].paragraphs || []).length > 0).length;
+          const isSel = md === state.selectedMD;
+          const isToday = md === TODAY_MD;
+
+          let cls = 'hover:bg-obsidian-800 text-ivory-300';
+          if (isSel) cls = 'bg-gold-400 text-obsidian-950 font-semibold';
+          else if (isToday) cls = 'ring-1 ring-gold-400/70 text-gold-300';
+
+          const dot = count > 0
+            ? `<span class="w-1 h-1 rounded-full ${isSel ? 'bg-obsidian-950' : 'bg-gold-400'}"></span>`
+            : `<span class="w-1 h-1"></span>`;
+
+          cells.push(`
+            <button type="button" data-pick-md="${md}" class="${compact ? 'h-8' : 'h-10'} rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs transition-colors ${cls}">
+              <span class="leading-none font-mono">${d}</span>
+              ${dot}
+            </button>
+          `);
+        }
+        return cells.join('');
+      }
+
+      function renderCalendars() {
+        const label = `${toKanjiNumber(state.calMonth)}月`;
+        $('cal-month-label').textContent = label;
+        $('mob-cal-month-label').textContent = label;
+        $('mini-cal-grid').innerHTML = buildCalendarCellsHtml(state.calMonth, true);
+        $('mob-cal-grid').innerHTML = buildCalendarCellsHtml(state.calMonth, false);
+
+        const stats = computeStats();
+        $('today-md-label').textContent = TODAY_MD;
+        $('side-stat-days').textContent = `${stats.filledDays} / 366`;
+        $('side-stat-entries').textContent = stats.totalEntries.toLocaleString();
+        $('side-stat-streak').textContent = `${stats.streak}日`;
+        updateHeaderMeta();
+      }
+
+      function populateComposerYearOptions(md) {
+        const yObj = state.files[md] || {};
+        const set = new Set([TODAY_Y + 1, TODAY_Y, TODAY_Y - 1]);
+        Object.keys(yObj).forEach(y => set.add(Number(y)));
+        const sorted = Array.from(set).sort((a, b) => b - a);
+        const preferred = state.selectedYearFilter !== 'all' ? Number(state.selectedYearFilter) : TODAY_Y;
+        $('composer-year').innerHTML = sorted.map(y =>
+          `<option value="${y}" ${y === preferred ? 'selected' : ''}>${y}${y === TODAY_Y ? ' (今年)' : y === TODAY_Y + 1 ? ' (来年)' : ''}</option>`
+        ).join('');
+      }
+
+      function renderDayPanel() {
+        const md = state.selectedMD;
+        const [m] = md.split('-').map(Number);
+        state.calMonth = m;
+        renderCalendars();
+
+        const yObj = state.files[md] || {};
+        const years = Object.keys(yObj)
+          .filter(y => (yObj[y].paragraphs || []).length > 0 || (yObj[y].photos || []).length > 0)
+          .sort((a, b) => Number(b) - Number(a));
+
+        if (state.selectedYearFilter !== 'all' && !years.includes(state.selectedYearFilter)) {
+          state.selectedYearFilter = 'all';
+        }
+
+        $('day-md-heading').textContent = md;
+        $('day-kanji-date').textContent = formatKanjiMD(md);
+        $('day-filename-chip').textContent = `${md}.md`;
+        const dayChars = years.reduce((sum, yr) => sum + (yObj[yr].paragraphs || []).reduce((a, p) => a + (p.text || '').length, 0), 0);
+        $('day-years-summary').textContent = years.length > 0 ? `${years.length}年分の記録` : '未記入';
+        $('day-char-total').textContent = dayChars > 0 ? `· ${dayChars.toLocaleString()}字` : '';
+        $('day-of-year-label').textContent = `${ALL_366.indexOf(md) + 1} / 366`;
+
+        // Year Filter Pills
+        if (years.length > 0) {
+          const pills = [
+            `<button type="button" data-yfilter="all" class="px-3 py-1 rounded-full text-xs transition-colors ${state.selectedYearFilter === 'all' ? 'bg-ivory-50 text-obsidian-950 font-semibold' : 'bg-obsidian-800 text-ivory-300 hover:bg-obsidian-700'}">すべて ${years.length}</button>`
+          ];
+          years.forEach(yr => {
+            const active = state.selectedYearFilter === yr;
+            pills.push(`<button type="button" data-yfilter="${yr}" class="px-3 py-1 rounded-full text-xs font-mono transition-colors ${active ? 'bg-gold-400 text-obsidian-950 font-semibold' : 'bg-obsidian-800 text-ivory-300 hover:bg-obsidian-700'}">${yr}</button>`);
+          });
+          $('year-filter-pills').innerHTML = pills.join('');
+        } else {
+          $('year-filter-pills').innerHTML = '';
+        }
+
+        populateComposerYearOptions(md);
+        const draft = state.drafts[md];
+        if (draft && draft.text) {
+          $('composer-text').value = draft.text;
+          if (draft.year && Array.from($('composer-year').options).some(o => o.value === String(draft.year))) {
+            $('composer-year').value = String(draft.year);
+          }
+          $('composer-time').value = draft.time || currentHHMM();
+          $('composer-char-count').textContent = `${draft.text.length}字`;
+          $('draft-status').classList.remove('hidden');
+        } else {
+          $('composer-text').value = '';
+          $('composer-time').value = currentHHMM();
+          $('composer-char-count').textContent = '0字';
+          $('draft-status').classList.add('hidden');
+        }
+
+        $('raw-md-box').classList.toggle('hidden', !state.showRawMd);
+        if (state.showRawMd) {
+          $('raw-md-path').textContent = `iCloud Drive / 366 / ${md}.md`;
+          $('raw-md-code').textContent = serializeMD(md, yObj);
+        }
+
+        const visibleYears = state.selectedYearFilter === 'all' ? years : [state.selectedYearFilter];
+        if (visibleYears.length === 0) {
+          $('day-entries-stream').innerHTML = `
+            <div class="py-12 text-center space-y-2 border border-dashed border-obsidian-700/80 rounded-2xl">
+              <p class="font-mono text-xs text-gold-400/80">${esc(md)}.md</p>
+              <p class="text-sm text-ivory-300">まだ記録はありません</p>
+              <p class="text-xs text-ivory-500">上の入力欄から最初の一行を書き残せます</p>
+            </div>
+          `;
+        } else {
+          $('day-entries-stream').innerHTML = visibleYears.map(yr => {
+            const data = yObj[yr];
+            const diff = TODAY_Y - Number(yr);
+            const diffTxt = diff === 0 ? '今年' : diff === 1 ? '1年前' : diff > 1 ? `${diff}年前` : diff === -1 ? '来年' : `${Math.abs(diff)}年後`;
+            const wd = getWeekdayJP(Number(yr), md);
+            const parasHtml = (data.paragraphs || []).map(p => `
+              <div class="group flex items-start gap-3 py-2 rounded-xl hover:bg-obsidian-850 px-2 -mx-2 transition-colors">
+                <span class="font-mono text-[11px] text-ivory-500 pt-1 w-11 shrink-0">${esc(p.time || '──:──')}</span>
+                <p class="flex-1 text-sm sm:text-[15px] leading-7 text-ivory-100 entry-text">${highlightTagsHtml(p.text)}</p>
+                <div class="flex items-center gap-0.5 shrink-0 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                  <button type="button" data-para-edit="${esc(p.id)}" data-para-yr="${yr}" title="編集" class="w-8 h-8 rounded-lg flex items-center justify-center text-ivory-500 hover:text-gold-300">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" data-para-del="${esc(p.id)}" data-para-yr="${yr}" title="削除" class="w-8 h-8 rounded-lg flex items-center justify-center text-ivory-500 hover:text-rose-400">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            `).join('');
+
+            const photos = data.photos || [];
+            const photosHtml = photos.length > 0 ? `
+              <div class="pt-2">
+                <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  ${photos.map((src, pIdx) => `
+                    <div class="relative group aspect-square rounded-xl overflow-hidden border border-obsidian-700">
+                      <img src="${src}" alt="写真" data-lightbox-yr="${yr}" data-lightbox-idx="${pIdx}" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform" />
+                      <button type="button" data-photo-del-yr="${yr}" data-photo-del-idx="${pIdx}" title="削除" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-ivory-100 text-xs flex items-center justify-center">×</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : '';
+
+            return `
+              <div class="space-y-2 pb-5 border-b border-obsidian-800 last:border-b-0 last:pb-0">
+                <div class="flex items-baseline gap-2.5">
+                  <span class="font-display text-lg font-medium tracking-wider text-gold-300">${yr}</span>
+                  <span class="text-[11px] text-ivory-500">${diffTxt}${wd ? ` · ${wd}` : ''}</span>
+                </div>
+                <div class="space-y-0.5">${parasHtml}</div>
+                ${photosHtml}
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Right Pane: Past Today Cards
+        if (years.length === 0) {
+          $('past-today-cards').innerHTML = `
+            <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-4 text-xs text-ivory-500 text-center">
+              同じ日の記録がここに積み重なります
+            </div>
+          `;
+        } else {
+          $('past-today-cards').innerHTML = years.map(yr => {
+            const data = yObj[yr];
+            const firstText = (data.paragraphs && data.paragraphs[0]) ? data.paragraphs[0].text : '（写真）';
+            const snippet = firstText.length > 48 ? firstText.slice(0, 48) + '…' : firstText;
+            const diff = TODAY_Y - Number(yr);
+            const diffTxt = diff === 0 ? '今年' : diff === 1 ? '1年前' : diff > 1 ? `${diff}年前` : `${Math.abs(diff)}年後`;
+            const active = state.selectedYearFilter === yr;
+            return `
+              <button type="button" data-yfilter="${yr}" class="w-full text-left p-3.5 rounded-2xl border transition-all space-y-1.5 ${active ? 'bg-obsidian-850 border-gold-400/60' : 'bg-obsidian-900 border-obsidian-800 hover:border-obsidian-600'}">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-mono ${active ? 'text-gold-300' : 'text-ivory-100'}">${yr}</span>
+                  <span class="text-[10px] text-ivory-500">${diffTxt} · ${(data.paragraphs || []).length}件</span>
+                </div>
+                <p class="text-xs text-ivory-300 leading-relaxed line-clamp-2">${esc(snippet)}</p>
+              </button>
+            `;
+          }).join('');
+        }
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ==================== RENDER: WEEK ====================
+      function renderWeekPanel() {
+        const mds = [];
+        for (let i = -3; i <= 3; i++) mds.push(offsetMD(state.weekAnchorMD, i));
+        $('week-range-title').textContent = `${mds[0]} — ${mds[6]}`;
+
+        const stats = computeStats();
+        const years = stats.yearsSorted.length ? stats.yearsSorted : [TODAY_Y];
+
+        const headerCells = mds.map(md => {
+          const isToday = md === TODAY_MD;
+          return `<th class="p-2 text-center font-mono text-xs ${isToday ? 'text-gold-300' : 'text-ivory-500'}">${md}</th>`;
+        }).join('');
+
+        const rows = years.map(yr => {
+          const cells = mds.map(md => {
+            const entry = state.files[md] && state.files[md][String(yr)];
+            const has = entry && (entry.paragraphs || []).length > 0;
+            const photo = entry && entry.photos && entry.photos[0];
+            if (photo) {
+              return `<td class="p-1"><button type="button" data-week-open="${md}" class="w-full h-14 rounded-lg overflow-hidden border border-gold-400/40 block"><img src="${photo}" alt="" class="w-full h-full object-cover" /></button></td>`;
+            }
+            if (has) {
+              const snippet = entry.paragraphs[0].text.slice(0, 14);
+              return `<td class="p-1"><button type="button" data-week-open="${md}" class="w-full h-14 p-1.5 rounded-lg bg-gold-400/15 hover:bg-gold-400/25 border border-gold-400/35 text-left text-[10px] leading-tight text-ivory-100 overflow-hidden transition-colors">${esc(snippet)}</button></td>`;
+            }
+            return `<td class="p-1"><button type="button" data-week-open="${md}" class="w-full h-14 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-800 transition-colors"></button></td>`;
+          }).join('');
+          return `<tr><td class="p-2 font-mono text-xs text-ivory-300 whitespace-nowrap">${yr}</td>${cells}</tr>`;
+        }).join('');
+
+        $('week-matrix').innerHTML = `
+          <table class="w-full min-w-[520px] border-collapse">
+            <thead><tr><th class="p-2 text-left text-xs text-ivory-500">年</th>${headerCells}</tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      // ==================== RENDER: ARCHIVE (RINGS & 366 HEATMAP) ====================
+      function renderArchivePanel() {
+        const stats = computeStats();
+        const yrs = stats.yearsSorted;
+        const minY = yrs.length ? yrs[yrs.length - 1] : TODAY_Y;
+        const maxY = yrs.length ? yrs[0] : TODAY_Y;
+
+        $('rings-year-span').textContent = minY === maxY ? `${maxY}` : `${minY} – ${maxY}`;
+        $('ring-stat-streak').textContent = `${stats.streak}日`;
+        $('ring-stat-years').textContent = `${yrs.length}年`;
+        $('ring-stat-total-days').textContent = `${stats.totalEntries}日`;
+        $('ring-stat-chars').textContent = stats.totalChars >= 10000
+          ? `${(stats.totalChars / 10000).toFixed(1)}万`
+          : `${stats.totalChars.toLocaleString()}`;
+
+        const ascYears = [...yrs].reverse();
+        const ringYears = ascYears.length ? ascYears : [TODAY_Y];
+        const cx = 160, cy = 160;
+        const innerR = 58;
+        const maxR = 142;
+        const step = ringYears.length > 1 ? Math.min(14, (maxR - innerR) / ringYears.length) : 14;
+        const strokeW = Math.max(4, step - 4);
+
+        const svgParts = [];
+        ringYears.forEach((yr, ringIdx) => {
+          const r = innerR + ringIdx * step;
+          const opacity = 0.35 + 0.65 * ((ringIdx + 1) / ringYears.length);
+          svgParts.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#22222A" stroke-width="${strokeW}" />`);
+
+          ALL_366.forEach((md, dayIdx) => {
+            const entry = state.files[md] && state.files[md][String(yr)];
+            if (!entry || !(entry.paragraphs || []).length) return;
+            const startAngle = (dayIdx / 366) * Math.PI * 2 - Math.PI / 2;
+            const endAngle = ((dayIdx + 1.8) / 366) * Math.PI * 2 - Math.PI / 2;
+            const x1 = cx + r * Math.cos(startAngle);
+            const y1 = cy + r * Math.sin(startAngle);
+            const x2 = cx + r * Math.cos(endAngle);
+            const y2 = cy + r * Math.sin(endAngle);
+            svgParts.push(`<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="#C8A97E" stroke-opacity="${opacity.toFixed(2)}" stroke-width="${strokeW}" stroke-linecap="round" />`);
+          });
+        });
+
+        $('tree-ring-svg-wrap').innerHTML = `
+          <svg viewBox="0 0 320 320" class="w-full h-full">
+            ${svgParts.join('')}
+            <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="34" font-family="Cormorant Garamond, serif" fill="#F8F6F1">${stats.filledDays}</text>
+            <text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#847F76">/ 366 DAYS</text>
+          </svg>
+        `;
+
+        $('ring-years-legend').innerHTML = yrs.length === 0
+          ? `<p class="text-xs text-ivory-500 col-span-2">まだ記録がありません</p>`
+          : yrs.map(y => `
+            <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-obsidian-950 border border-obsidian-800 text-xs">
+              <span class="font-mono text-ivory-100 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>${y}</span>
+              <span class="font-mono text-ivory-500">${stats.yearCounts[y]}日</span>
+            </div>
+          `).join('');
+
+        const monthsHtml = [];
+        for (let m = 1; m <= 12; m++) {
+          const maxD = DAYS_IN_MONTH[m - 1];
+          const cells = [];
+          for (let d = 1; d <= maxD; d++) {
+            const md = `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const yObj = state.files[md] || {};
+            const cnt = Object.keys(yObj).filter(y => (yObj[y].paragraphs || []).length > 0).length;
+            let bg = 'bg-obsidian-850 border border-obsidian-800';
+            if (cnt === 1) bg = 'bg-gold-700/60';
+            else if (cnt === 2) bg = 'bg-gold-500/80';
+            else if (cnt === 3) bg = 'bg-gold-400';
+            else if (cnt >= 4) bg = 'bg-gold-200';
+
+            const ring = md === TODAY_MD ? 'ring-1 ring-ivory-50' : '';
+            cells.push(`<button type="button" data-heat-md="${md}" title="${md}.md（${cnt}年分）" class="aspect-square rounded-[3px] ${bg} ${ring} hover:scale-125 transition-transform"></button>`);
+          }
+          monthsHtml.push(`
+            <div class="space-y-1.5">
+              <div class="text-[11px] text-ivory-500">${m}月</div>
+              <div class="grid grid-cols-7 gap-1">${cells.join('')}</div>
+            </div>
+          `);
+        }
+        $('heatmap-366-grid').innerHTML = monthsHtml.join('');
+      }
+
+      // ==================== SHARE IMAGE (6 TEMPLATES) ====================
+      function openShareModal() {
+        const md = state.selectedMD;
+        const yObj = state.files[md] || {};
+        const yrs = Object.keys(yObj).sort((a, b) => Number(b) - Number(a));
+        const items = [];
+        yrs.forEach(yr => {
+          (yObj[yr].paragraphs || []).forEach(p => {
+            items.push({ id: p.id, year: yr, time: p.time, text: p.text, included: true });
+          });
+        });
+        state.shareItems = items;
+        renderShareControls();
+        drawShareCanvas();
+        $('share-modal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderShareControls() {
+        document.querySelectorAll('.tpl-btn').forEach(btn => {
+          const active = btn.dataset.tpl === state.shareTemplate;
+          btn.classList.toggle('border-gold-400', active);
+          btn.classList.toggle('bg-gold-400/15', active);
+          btn.classList.toggle('text-gold-300', active);
+          btn.classList.toggle('border-obsidian-700', !active);
+          btn.classList.toggle('text-ivory-400', !active);
+        });
+        document.querySelectorAll('.pal-btn').forEach(btn => {
+          const active = btn.dataset.pal === state.sharePalette;
+          btn.classList.toggle('border-gold-400', active);
+          btn.classList.toggle('bg-gold-400/15', active);
+          btn.classList.toggle('text-gold-300', active);
+          btn.classList.toggle('border-obsidian-700', !active);
+          btn.classList.toggle('text-ivory-400', !active);
+        });
+
+        const includedCount = state.shareItems.filter(i => i.included).length;
+        $('share-para-count').textContent = `${includedCount} / ${state.shareItems.length}`;
+
+        if (state.shareItems.length === 0) {
+          $('share-para-list').innerHTML = `<p class="text-ivory-500 py-4 text-center">このファイルに段落がありません</p>`;
+        } else {
+          $('share-para-list').innerHTML = state.shareItems.map((it, idx) => `
+            <button type="button" data-toggle-share-idx="${idx}" class="w-full text-left p-2.5 rounded-xl border transition-all flex items-start gap-2.5 ${it.included ? 'border-gold-400/50 bg-obsidian-850' : 'border-obsidian-800 opacity-45 line-through'}">
+              <span class="mt-0.5 w-4 h-4 rounded flex items-center justify-center shrink-0 text-[10px] ${it.included ? 'bg-gold-400 text-obsidian-950 font-bold' : 'bg-obsidian-800'}">${it.included ? '✓' : ''}</span>
+              <div class="min-w-0 flex-1">
+                <div class="font-mono text-[10px] text-ivory-500">${it.year} ${it.time}</div>
+                <div class="truncate text-ivory-100">${esc(it.text)}</div>
+              </div>
+            </button>
+          `).join('');
+        }
+      }
+
+      function wrapCanvasText(ctx, text, maxW) {
+        const lines = [];
+        let line = '';
+        for (const ch of text) {
+          if (ch === '\n') { lines.push(line); line = ''; continue; }
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = ch; }
+          else line = test;
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function drawShareCanvas() {
+        const canvas = $('share-canvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const md = state.selectedMD;
+        const tpl = state.shareTemplate;
+
+        const palettes = {
+          obsidian: { bg: '#0B0B0E', text: '#F5F2EB', sub: '#8A857C', accent: '#C8A97E', border: '#26262E' },
+          washi:    { bg: '#F9F7F2', text: '#24211E', sub: '#7C756D', accent: '#A68658', border: '#E4DDD0' },
+          white:    { bg: '#FFFFFF', text: '#18181B', sub: '#71717A', accent: '#18181B', border: '#E4E4E7' }
+        };
+        const pal = palettes[state.sharePalette] || palettes.obsidian;
+
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(32, 32, W - 64, H - 64);
+
+        if (tpl === 'himekuri') {
+          ctx.fillStyle = pal.accent;
+          ctx.fillRect(32, 32, W - 64, 8);
+          ctx.fillStyle = pal.text;
+          ctx.font = '500 96px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(md, W / 2, 168);
+          ctx.fillStyle = pal.sub;
+          ctx.font = '22px serif';
+          ctx.fillText(formatKanjiMD(md), W / 2, 212);
+          ctx.textAlign = 'left';
+        } else if (tpl === 'letter') {
+          ctx.fillStyle = pal.sub;
+          ctx.font = '20px serif';
+          ctx.fillText(`${formatKanjiMD(md)}の記録`, 68, 112);
+          ctx.fillStyle = pal.text;
+          ctx.font = '500 50px Georgia, serif';
+          ctx.fillText(md, 68, 172);
+        } else {
+          ctx.fillStyle = pal.text;
+          ctx.font = '500 62px Georgia, serif';
+          ctx.fillText(md, 68, 128);
+          ctx.fillStyle = pal.sub;
+          ctx.font = '20px serif';
+          ctx.fillText(formatKanjiMD(md), 68, 164);
+
+          // Minimal Monogram Frame (366)
+          ctx.strokeStyle = pal.accent;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(W - 128, 76, 60, 44);
+          ctx.fillStyle = pal.accent;
+          ctx.font = '500 20px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('366', W - 98, 105);
+          ctx.textAlign = 'left';
+        }
+
+        if (tpl === 'ring') {
+          ctx.save();
+          ctx.strokeStyle = pal.accent;
+          ctx.globalAlpha = 0.1;
+          for (let r = 80; r <= 240; r += 34) {
+            ctx.beginPath();
+            ctx.arc(W - 80, H - 120, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        const startY = tpl === 'himekuri' ? 246 : 200;
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(68, startY);
+        ctx.lineTo(W - 68, startY);
+        ctx.stroke();
+
+        const selected = state.shareItems.filter(i => i.included);
+        let y = startY + 50;
+
+        if (tpl === 'tategaki') {
+          let x = W - 96;
+          const colStep = 44;
+          const topY = startY + 46;
+          const maxY = H - 115;
+          selected.forEach(it => {
+            if (x < 84) return;
+            ctx.fillStyle = pal.accent;
+            ctx.font = '18px monospace';
+            ctx.fillText(it.year, x - 16, topY);
+            let cy = topY + 34;
+            ctx.fillStyle = pal.text;
+            ctx.font = '22px serif';
+            for (const ch of it.text) {
+              if (cy > maxY) { x -= colStep; cy = topY; if (x < 84) break; }
+              ctx.fillText(ch, x - 10, cy);
+              cy += 28;
+            }
+            x -= colStep + 14;
+          });
+        } else {
+          let lastYear = null;
+          for (const it of selected) {
+            if (y > H - 115) break;
+            if (it.year !== lastYear) {
+              lastYear = it.year;
+              ctx.fillStyle = pal.accent;
+              ctx.font = '500 22px Georgia, serif';
+              ctx.fillText(it.year, 68, y);
+              y += 34;
+            }
+            ctx.fillStyle = pal.sub;
+            ctx.font = '16px monospace';
+            if (it.time) ctx.fillText(it.time, 68, y);
+            ctx.fillStyle = pal.text;
+            ctx.font = '22px serif';
+            const lines = wrapCanvasText(ctx, it.text, W - 204);
+            lines.forEach(ln => {
+              if (y > H - 98) return;
+              ctx.fillText(ln, 136, y);
+              y += 34;
+            });
+            y += 14;
+          }
+        }
+
+        ctx.fillStyle = pal.sub;
+        ctx.font = '15px monospace';
+        ctx.fillText(`${md}.md`, 68, H - 56);
+        ctx.textAlign = 'right';
+        ctx.fillText(`${ALL_366.indexOf(md) + 1} / 366`, W - 68, H - 56);
+        ctx.textAlign = 'left';
+      }
+
+      // ==================== EVENTS ====================
+      $('btn-brand-home').addEventListener('click', () => {
+        state.selectedMD = TODAY_MD;
+        state.selectedYearFilter = 'all';
+        switchTab('day');
+      });
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Desktop & Mobile Calendar Events
+      function pickDayFromCalendar(e, closeSheet) {
+        const btn = e.target.closest('[data-pick-md]');
+        if (!btn) return;
+        state.selectedMD = btn.dataset.pickMd;
+        state.selectedYearFilter = 'all';
+        if (closeSheet) $('cal-sheet-modal').classList.add('hidden');
+        switchTab('day');
+      }
+      $('btn-cal-prev-m').addEventListener('click', () => { state.calMonth = state.calMonth === 1 ? 12 : state.calMonth - 1; renderCalendars(); });
+      $('btn-cal-next-m').addEventListener('click', () => { state.calMonth = state.calMonth === 12 ? 1 : state.calMonth + 1; renderCalendars(); });
+      $('mini-cal-grid').addEventListener('click', e => pickDayFromCalendar(e, false));
+      $('btn-jump-today').addEventListener('click', () => { state.selectedMD = TODAY_MD; state.selectedYearFilter = 'all'; renderDayPanel(); });
+
+      $('btn-open-cal-sheet').addEventListener('click', () => { renderCalendars(); $('cal-sheet-modal').classList.remove('hidden'); });
+      $('btn-close-cal-sheet').addEventListener('click', () => $('cal-sheet-modal').classList.add('hidden'));
+      $('btn-mob-cal-prev').addEventListener('click', () => { state.calMonth = state.calMonth === 1 ? 12 : state.calMonth - 1; renderCalendars(); });
+      $('btn-mob-cal-next').addEventListener('click', () => { state.calMonth = state.calMonth === 12 ? 1 : state.calMonth + 1; renderCalendars(); });
+      $('mob-cal-grid').addEventListener('click', e => pickDayFromCalendar(e, true));
+      $('btn-mob-jump-today').addEventListener('click', () => {
+        state.selectedMD = TODAY_MD;
+        state.selectedYearFilter = 'all';
+        $('cal-sheet-modal').classList.add('hidden');
+        switchTab('day');
+      });
+
+      // Mobile Horizontal Swipe to Flip Dates
+      (function setupDaySwipe() {
+        let startX = 0, startY = 0, tracking = false;
+        const panel = $('panel-day');
+        panel.addEventListener('touchstart', e => {
+          if (e.touches.length !== 1) return;
+          const tag = (e.target.tagName || '').toLowerCase();
+          if (tag === 'textarea' || tag === 'input' || tag === 'select') return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          tracking = true;
+        }, { passive: true });
+
+        panel.addEventListener('touchend', e => {
+          if (!tracking || !e.changedTouches.length) return;
+          tracking = false;
+          const dx = e.changedTouches[0].clientX - startX;
+          const dy = e.changedTouches[0].clientY - startY;
+          if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+            state.selectedMD = offsetMD(state.selectedMD, dx < 0 ? 1 : -1);
+            state.selectedYearFilter = 'all';
+            renderDayPanel();
+            showToast(`${state.selectedMD} · ${formatKanjiMD(state.selectedMD)}`);
+          }
+        }, { passive: true });
+      })();
+
+      // Day Navigation & Raw MD
+      $('btn-prev-day').addEventListener('click', () => { state.selectedMD = offsetMD(state.selectedMD, -1); state.selectedYearFilter = 'all'; renderDayPanel(); });
+      $('btn-next-day').addEventListener('click', () => { state.selectedMD = offsetMD(state.selectedMD, 1); state.selectedYearFilter = 'all'; renderDayPanel(); });
+      $('btn-toggle-md-view').addEventListener('click', () => { state.showRawMd = !state.showRawMd; renderDayPanel(); });
+      $('btn-copy-raw-md').addEventListener('click', () => {
+        const txt = serializeMD(state.selectedMD, state.files[state.selectedMD] || {});
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('コピーしました')).catch(() => fallbackCopy(txt));
+        } else fallbackCopy(txt);
+      });
+      function fallbackCopy(txt) {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        showToast('コピーしました');
+      }
+      $('btn-dl-raw-md').addEventListener('click', () => {
+        const txt = serializeMD(state.selectedMD, state.files[state.selectedMD] || {});
+        downloadBlob(new Blob([txt], { type: 'text/markdown;charset=utf-8' }), `${state.selectedMD}.md`);
+        showToast(`${state.selectedMD}.md を保存しました`);
+      });
+
+      function handleYearFilterClick(e) {
+        const btn = e.target.closest('[data-yfilter]');
+        if (!btn) return;
+        const val = btn.dataset.yfilter;
+        state.selectedYearFilter = (state.selectedYearFilter === val && val !== 'all') ? 'all' : val;
+        renderDayPanel();
+      }
+      $('year-filter-pills').addEventListener('click', handleYearFilterClick);
+      $('past-today-cards').addEventListener('click', handleYearFilterClick);
+      $('btn-show-all-years').addEventListener('click', () => { state.selectedYearFilter = 'all'; renderDayPanel(); });
+
+      // Composer + Auto-save Draft
+      function persistCurrentDraft() {
+        const md = state.selectedMD;
+        const val = $('composer-text').value;
+        $('composer-char-count').textContent = `${val.length}字`;
+        if (val.trim()) {
+          state.drafts[md] = {
+            text: val,
+            year: $('composer-year').value,
+            time: $('composer-time').value,
+            updatedAt: Date.now()
+          };
+          $('draft-status').classList.remove('hidden');
+        } else {
+          delete state.drafts[md];
+          $('draft-status').classList.add('hidden');
+        }
+        saveDrafts(state.drafts);
+      }
+      $('composer-text').addEventListener('input', persistCurrentDraft);
+      $('composer-year').addEventListener('change', persistCurrentDraft);
+      $('composer-time').addEventListener('change', persistCurrentDraft);
+      $('btn-insert-tag-hint').addEventListener('click', () => {
+        const ta = $('composer-text');
+        ta.value = ta.value + (ta.value && !ta.value.endsWith(' ') ? ' #' : '#');
+        ta.focus();
+      });
+      $('inline-composer').addEventListener('submit', async e => {
+        e.preventDefault();
+        const text = $('composer-text').value.trim();
+        if (!text) return;
+        const md = state.selectedMD;
+        const yr = $('composer-year').value;
+        const time = $('composer-time').value || currentHHMM();
+
+        if (!state.files[md]) state.files[md] = {};
+        if (!state.files[md][yr]) state.files[md][yr] = { paragraphs: [], photos: [] };
+        state.files[md][yr].paragraphs.push({
+          id: `p-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          time,
+          text
+        });
+        state.files[md][yr].paragraphs.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+        saveFiles(state.files);
+        delete state.drafts[md];
+        saveDrafts(state.drafts);
+        await syncDayToDir(md);
+        $('composer-text').value = '';
+        $('composer-char-count').textContent = '0字';
+        $('draft-status').classList.add('hidden');
+        $('composer-time').value = currentHHMM();
+        renderDayPanel();
+        showToast(`${md}.md（${yr}年）に保存しました`);
+      });
+
+      function resizePhoto(file, maxW, cb) {
+        const r = new FileReader();
+        r.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            cb(c.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = ev.target.result;
+        };
+        r.readAsDataURL(file);
+      }
+
+      $('composer-photo-input').addEventListener('change', e => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const md = state.selectedMD;
+        const yr = $('composer-year').value;
+        if (!state.files[md]) state.files[md] = {};
+        if (!state.files[md][yr]) state.files[md][yr] = { paragraphs: [], photos: [] };
+
+        let done = 0;
+        const target = Math.min(files.length, 4);
+        files.slice(0, target).forEach(f => {
+          resizePhoto(f, 800, dataUrl => {
+            state.files[md][yr].photos.push(dataUrl);
+            done++;
+            if (done === target) {
+              saveFiles(state.files);
+              renderDayPanel();
+              showToast(`${done}枚の写真を追加しました`);
+            }
+          });
+        });
+        e.target.value = '';
+      });
+
+      // Stream Actions
+      $('day-entries-stream').addEventListener('click', e => {
+        const editBtn = e.target.closest('[data-para-edit]');
+        if (editBtn) {
+          const md = state.selectedMD;
+          const yr = editBtn.dataset.paraYr;
+          const pid = editBtn.dataset.paraEdit;
+          const p = (state.files[md][yr].paragraphs || []).find(x => x.id === pid);
+          if (!p) return;
+          state.editingPara = { md, yr, pid };
+          $('edit-para-title').textContent = `${md}.md · ${yr}年`;
+          $('edit-para-time').value = p.time || '';
+          $('edit-para-text').value = p.text || '';
+          $('edit-para-modal').classList.remove('hidden');
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-para-del]');
+        if (delBtn) {
+          const md = state.selectedMD;
+          const yr = delBtn.dataset.paraYr;
+          const pid = delBtn.dataset.paraDel;
+          openConfirm('この段落を削除しますか？', `${md}.md の ${yr}年から削除されます。`, async () => {
+            const yData = state.files[md] && state.files[md][yr];
+            if (!yData) return;
+            yData.paragraphs = yData.paragraphs.filter(x => x.id !== pid);
+            if (yData.paragraphs.length === 0 && (yData.photos || []).length === 0) delete state.files[md][yr];
+            saveFiles(state.files);
+            await syncDayToDir(md);
+            renderDayPanel();
+            showToast('削除しました');
+          });
+          return;
+        }
+
+        const photoDel = e.target.closest('[data-photo-del-yr]');
+        if (photoDel) {
+          e.stopPropagation();
+          const md = state.selectedMD;
+          const yr = photoDel.dataset.photoDelYr;
+          const idx = Number(photoDel.dataset.photoDelIdx);
+          if (state.files[md] && state.files[md][yr]) {
+            state.files[md][yr].photos.splice(idx, 1);
+            saveFiles(state.files);
+            renderDayPanel();
+            showToast('写真を外しました');
+          }
+          return;
+        }
+
+        const lbImg = e.target.closest('[data-lightbox-yr]');
+        if (lbImg) {
+          const yr = lbImg.dataset.lightboxYr;
+          const idx = Number(lbImg.dataset.lightboxIdx);
+          const photos = state.files[state.selectedMD][yr].photos || [];
+          $('lightbox-img').src = photos[idx];
+          $('lightbox-caption').textContent = `${yr} · ${state.selectedMD} (${idx + 1}/${photos.length})`;
+          $('lightbox-modal').classList.remove('hidden');
+        }
+      });
+
+      $('btn-close-edit-para').addEventListener('click', () => $('edit-para-modal').classList.add('hidden'));
+      $('btn-cancel-edit-para').addEventListener('click', () => $('edit-para-modal').classList.add('hidden'));
+      $('btn-save-edit-para').addEventListener('click', async () => {
+        if (!state.editingPara) return;
+        const { md, yr, pid } = state.editingPara;
+        const p = (state.files[md][yr].paragraphs || []).find(x => x.id === pid);
+        const newText = $('edit-para-text').value.trim();
+        if (p && newText) {
+          p.time = $('edit-para-time').value;
+          p.text = newText;
+          saveFiles(state.files);
+          await syncDayToDir(md);
+          renderDayPanel();
+          showToast('更新しました');
+        }
+        $('edit-para-modal').classList.add('hidden');
+        state.editingPara = null;
+      });
+
+      $('btn-close-lightbox').addEventListener('click', () => $('lightbox-modal').classList.add('hidden'));
+      $('lightbox-modal').addEventListener('click', e => { if (e.target === $('lightbox-modal')) $('lightbox-modal').classList.add('hidden'); });
+
+      // Week & Archive Clicks
+      $('btn-prev-week').addEventListener('click', () => { state.weekAnchorMD = offsetMD(state.weekAnchorMD, -7); renderWeekPanel(); });
+      $('btn-this-week').addEventListener('click', () => { state.weekAnchorMD = TODAY_MD; renderWeekPanel(); });
+      $('btn-next-week').addEventListener('click', () => { state.weekAnchorMD = offsetMD(state.weekAnchorMD, 7); renderWeekPanel(); });
+      $('week-matrix').addEventListener('click', e => {
+        const btn = e.target.closest('[data-week-open]');
+        if (!btn) return;
+        state.selectedMD = btn.dataset.weekOpen;
+        state.selectedYearFilter = 'all';
+        switchTab('day');
+      });
+
+      $('heatmap-366-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-heat-md]');
+        if (!btn) return;
+        state.selectedMD = btn.dataset.heatMd;
+        state.selectedYearFilter = 'all';
+        switchTab('day');
+      });
+
+      // Share Modal
+      $('btn-open-share').addEventListener('click', openShareModal);
+      $('btn-close-share').addEventListener('click', () => $('share-modal').classList.add('hidden'));
+      $('share-template-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-tpl]');
+        if (!btn) return;
+        state.shareTemplate = btn.dataset.tpl;
+        renderShareControls();
+        drawShareCanvas();
+      });
+      $('share-palette-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-pal]');
+        if (!btn) return;
+        state.sharePalette = btn.dataset.pal;
+        renderShareControls();
+        drawShareCanvas();
+      });
+      $('share-para-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-toggle-share-idx]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.toggleShareIdx);
+        state.shareItems[idx].included = !state.shareItems[idx].included;
+        renderShareControls();
+        drawShareCanvas();
+      });
+      $('btn-download-share-img').addEventListener('click', () => {
+        $('share-canvas').toBlob(blob => {
+          if (blob) { downloadBlob(blob, `journal-${state.selectedMD}.png`); showToast('画像を保存しました'); }
+        }, 'image/png');
+      });
+
+      // Global Search
+      function renderGlobalSearch(query) {
+        const q = query.trim().toLowerCase();
+        const { allFlat } = computeStats();
+        const hits = [];
+        allFlat.forEach(item => {
+          item.paragraphs.forEach(p => {
+            if (!q || p.text.toLowerCase().includes(q) || item.md.includes(q) || String(item.year).includes(q)) {
+              hits.push({ md: item.md, year: item.year, time: p.time, text: p.text });
+            }
+          });
+        });
+        hits.sort((a, b) => `${b.year}-${b.md}`.localeCompare(`${a.year}-${a.md}`));
+
+        if (hits.length === 0) {
+          $('global-search-results').innerHTML = `<p class="text-xs text-ivory-500 text-center py-8">一致する記録がありません</p>`;
+          return;
+        }
+        $('global-search-results').innerHTML = hits.slice(0, 60).map(h => `
+          <button type="button" data-search-md="${h.md}" data-search-yr="${h.year}" class="w-full text-left p-3 rounded-xl border border-obsidian-800 hover:border-gold-400/50 space-y-1 transition-colors">
+            <div class="flex items-center gap-2 text-[11px] font-mono text-ivory-500">
+              <span class="text-gold-300">${h.year}-${h.md}</span>
+              <span>${h.md}.md</span>
+              <span>${h.time}</span>
+            </div>
+            <p class="text-xs text-ivory-100 line-clamp-2">${highlightTagsHtml(h.text)}</p>
+          </button>
+        `).join('');
+      }
+
+      $('btn-open-search').addEventListener('click', () => {
+        $('search-modal').classList.remove('hidden');
+        renderGlobalSearch($('global-search-input').value);
+        setTimeout(() => $('global-search-input').focus(), 40);
+      });
+      $('btn-close-search').addEventListener('click', () => $('search-modal').classList.add('hidden'));
+      $('global-search-input').addEventListener('input', e => renderGlobalSearch(e.target.value));
+      $('global-search-results').addEventListener('click', e => {
+        const btn = e.target.closest('[data-search-md]');
+        if (!btn) return;
+        state.selectedMD = btn.dataset.searchMd;
+        state.selectedYearFilter = btn.dataset.searchYr;
+        $('search-modal').classList.add('hidden');
+        switchTab('day');
+      });
+
+      // iCloud & Settings
+      $('btn-open-icloud').addEventListener('click', () => {
+        updateSyncUI();
+        updateLockUI();
+        $('folder-hint-text').textContent = typeof window.showDirectoryPicker === 'function'
+          ? 'ブラウザから iCloud Drive フォルダを選択すると、保存のたびに .md ファイルを自動更新します。'
+          : 'スマホや未対応ブラウザでは、下のZIP書き出し・フォルダ読み込みで iCloud Drive と連携できます。';
+        $('icloud-modal').classList.remove('hidden');
+      });
+      $('btn-close-icloud').addEventListener('click', () => $('icloud-modal').classList.add('hidden'));
+
+      $('btn-connect-folder').addEventListener('click', async () => {
+        if (typeof window.showDirectoryPicker !== 'function') {
+          showToast('下のZIP書き出し・フォルダ読み込みをご利用ください');
+          return;
+        }
+        try {
+          const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          state.dirHandle = handle;
+          let count = 0;
+          for await (const [name, fh] of handle.entries()) {
+            if (fh.kind === 'file' && /^\d{2}-\d{2}\.md$/.test(name)) {
+              const md = name.replace('.md', '');
+              const text = await (await fh.getFile()).text();
+              const parsed = parseMD(text);
+              if (Object.keys(parsed).length > 0) {
+                state.files[md] = { ...(state.files[md] || {}), ...parsed };
+                count++;
+              }
+            }
+          }
+          saveFiles(state.files);
+          updateSyncUI();
+          switchTab(state.activeTab);
+          showToast(`「${handle.name}」と同期しました（${count}件読込）`);
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            $('folder-hint-text').textContent = 'このプレビューではフォルダ直接選択が制限されています。HTMLを保存してブラウザで開くか、下のZIP書き出し・読み込みをご利用ください。';
+            showToast('直接連携はHTML保存後に利用できます');
+          }
+        }
+      });
+
+      $('btn-sync-folder-now').addEventListener('click', async () => {
+        if (!state.dirHandle) return;
+        let n = 0;
+        for (const md of ALL_366) {
+          if (state.files[md] && Object.keys(state.files[md]).length > 0) {
+            await syncDayToDir(md);
+            n++;
+          }
+        }
+        showToast(`${n}ファイルを同期しました`);
+      });
+
+      $('btn-zip-all366').addEventListener('click', () => {
+        const list = ALL_366.map(md => ({
+          name: `Journal366/${md}.md`,
+          content: serializeMD(md, state.files[md] || {})
+        }));
+        downloadBlob(buildZip(list), 'Journal366-all-files.zip');
+        showToast('全366ファイルをZIP書き出ししました');
+      });
+
+      $('import-md-folder').addEventListener('change', async e => {
+        const list = Array.from(e.target.files || []);
+        let loaded = 0;
+        for (const f of list) {
+          const m = f.name.match(/^(\d{2}-\d{2})\.(md|txt)$/);
+          if (!m) continue;
+          const parsed = parseMD(await f.text());
+          if (Object.keys(parsed).length > 0) {
+            state.files[m[1]] = { ...(state.files[m[1]] || {}), ...parsed };
+            loaded++;
+          }
+        }
+        e.target.value = '';
+        if (loaded > 0) {
+          saveFiles(state.files);
+          $('icloud-modal').classList.add('hidden');
+          switchTab(state.activeTab);
+          showToast(`${loaded}個のファイルを読み込みました`);
+        } else {
+          showToast('MM-DD.md 形式のファイルが見つかりませんでした');
+        }
+      });
+
+      // Passcode Lock
+      $('btn-save-passcode').addEventListener('click', () => {
+        const code = $('passcode-input').value.trim();
+        if (!/^\d{4}$/.test(code)) { showToast('4桁の数字を入力してください'); return; }
+        setPasscode(code);
+        $('passcode-input').value = '';
+        updateLockUI();
+        showToast('パスコードを設定しました');
+      });
+      $('btn-clear-passcode').addEventListener('click', () => {
+        setPasscode('');
+        updateLockUI();
+        showToast('パスコードを解除しました');
+      });
+      $('btn-toggle-lock').addEventListener('click', () => {
+        $('unlock-input').value = '';
+        $('unlock-error').classList.add('hidden');
+        $('lock-screen').classList.remove('hidden');
+        setTimeout(() => $('unlock-input').focus(), 40);
+      });
+      $('unlock-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if ($('unlock-input').value === getPasscode()) {
+          $('lock-screen').classList.add('hidden');
+        } else {
+          $('unlock-error').classList.remove('hidden');
+          $('unlock-input').value = '';
+        }
+      });
+
+      $('btn-reset-all').addEventListener('click', () => {
+        $('icloud-modal').classList.add('hidden');
+        openConfirm('全データを初期化しますか？', 'ブラウザ内の記録をすべて消去します。', () => {
+          state.files = {};
+          saveFiles(state.files);
+          switchTab(state.activeTab);
+          showToast('初期化しました');
+        });
+      });
+
+      function openConfirm(title, msg, cb) {
+        $('confirm-title').textContent = title;
+        $('confirm-msg').textContent = msg;
+        state.confirmCb = cb;
+        $('confirm-modal').classList.remove('hidden');
+      }
+      $('btn-confirm-no').addEventListener('click', () => { $('confirm-modal').classList.add('hidden'); state.confirmCb = null; });
+      $('btn-confirm-yes').addEventListener('click', () => {
+        const fn = state.confirmCb;
+        $('confirm-modal').classList.add('hidden');
+        state.confirmCb = null;
+        if (typeof fn === 'function') fn();
+      });
+
+      ['cal-sheet-modal', 'share-modal', 'search-modal', 'icloud-modal', 'edit-para-modal', 'confirm-modal'].forEach(id => {
+        $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).classList.add('hidden'); });
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          ['cal-sheet-modal', 'share-modal', 'search-modal', 'icloud-modal', 'edit-para-modal', 'confirm-modal', 'lightbox-modal'].forEach(id => $(id).classList.add('hidden'));
+        }
+      });
+
+      // Init
+      updateHeaderMeta();
+      updateSyncUI();
+      updateLockUI();
+      switchTab('day');
+    })();
+  </script>
+</body>
+</html>
