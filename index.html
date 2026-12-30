@@ -146,6 +146,24 @@
     </div>
   </header>
 
+  <!-- Subtle 14-Day Backup Reminder Banner -->
+  <div id="backup-reminder-bar" class="hidden border-b border-gold-400/30 bg-obsidian-900/95">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 min-w-0 text-xs text-ivory-300">
+        <i data-lucide="cloud-upload" class="w-4 h-4 text-gold-400 shrink-0"></i>
+        <span id="backup-reminder-text" class="truncate">前回のバックアップから14日以上経過しています</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btn-one-tap-backup" class="h-8 px-3 rounded-lg bg-gold-400 hover:bg-gold-300 text-obsidian-950 text-[11px] font-semibold tracking-wider transition-colors">
+          今すぐバックアップ
+        </button>
+        <button type="button" id="btn-dismiss-reminder" title="閉じる" class="w-7 h-7 rounded-lg text-ivory-500 hover:bg-obsidian-800 flex items-center justify-center">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Workspace -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-28 md:pb-10">
 
@@ -516,7 +534,10 @@
         </div>
 
         <div class="space-y-2">
-          <h3 class="text-xs text-ivory-500 tracking-wider">書き出し・読み込み（.md）</h3>
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs text-ivory-500 tracking-wider">書き出し・読み込み（.md）</h3>
+            <span id="last-backup-label" class="text-[11px] font-mono text-ivory-500">最終保存: 未実施</span>
+          </div>
           <button type="button" id="btn-zip-all366" class="w-full px-4 py-3 rounded-xl border border-obsidian-700 hover:border-gold-400/50 flex items-center justify-between text-left transition-colors">
             <div>
               <div class="text-xs text-ivory-100">全366個の .md ファイルをZIP書き出し</div>
@@ -535,18 +556,30 @@
           </label>
         </div>
 
-        <div class="p-4 rounded-2xl border border-obsidian-800 space-y-2.5">
+        <div class="p-4 rounded-2xl border border-obsidian-800 space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <i data-lucide="shield-check" class="w-4 h-4 text-gold-400"></i>
-              <span class="text-xs text-ivory-100">パスコードロック（4桁）</span>
+              <span class="text-xs text-ivory-100">起動時ロック（Face ID / パスコード）</span>
             </div>
             <span id="lock-status-label" class="text-[11px] font-mono text-ivory-500">OFF</span>
           </div>
+          <p class="text-[11px] text-ivory-500 leading-relaxed">
+            設定すると、日記を開くたびに認証を求めます。まず4桁パスコードを設定すると Face ID も登録できます。
+          </p>
           <div class="flex gap-2">
             <input type="password" id="passcode-input" maxlength="4" inputmode="numeric" placeholder="4桁の数字" class="flex-1 h-10 px-3 text-base sm:text-xs font-mono bg-obsidian-950 border border-obsidian-700 rounded-xl text-ivory-100 focus:outline-none focus:border-gold-400" />
             <button type="button" id="btn-save-passcode" class="h-10 px-4 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-ivory-100 text-xs">設定</button>
             <button type="button" id="btn-clear-passcode" class="hidden h-10 px-3 rounded-xl border border-obsidian-700 text-xs text-rose-400">解除</button>
+          </div>
+          <div id="biometric-row" class="hidden pt-2 border-t border-obsidian-800 flex items-center justify-between gap-2">
+            <div class="text-[11px] text-ivory-300 flex items-center gap-1.5">
+              <i data-lucide="scan-face" class="w-4 h-4 text-gold-400"></i>
+              <span id="biometric-status-text">Face ID / 生体認証: 未登録</span>
+            </div>
+            <button type="button" id="btn-toggle-biometric" class="h-8 px-3 rounded-lg border border-gold-400/50 text-gold-300 hover:bg-obsidian-800 text-[11px]">
+              登録する
+            </button>
           </div>
         </div>
 
@@ -612,10 +645,14 @@
         <h2 class="font-display text-xl tracking-[0.2em] text-ivory-50">LOCKED</h2>
         <p class="text-xs text-ivory-500 mt-1">4桁のパスコードを入力してください</p>
       </div>
+      <button type="button" id="btn-faceid-unlock" class="hidden w-full h-12 rounded-xl border border-gold-400/60 bg-obsidian-900 hover:bg-obsidian-800 text-gold-300 text-xs font-semibold tracking-wider flex items-center justify-center gap-2 transition-colors">
+        <i data-lucide="scan-face" class="w-5 h-5"></i>
+        <span>Face ID でロック解除</span>
+      </button>
       <form id="unlock-form" class="space-y-3">
         <input type="password" id="unlock-input" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full text-center tracking-[0.6em] text-xl font-mono py-3 rounded-xl border border-obsidian-700 bg-obsidian-900 text-ivory-50 focus:outline-none focus:border-gold-400" />
         <p id="unlock-error" class="hidden text-xs text-rose-400">パスコードが違います</p>
-        <button type="submit" class="w-full h-11 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 text-xs font-semibold tracking-widest">解除</button>
+        <button type="submit" class="w-full h-11 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 text-xs font-semibold tracking-widest">パスコードで解除</button>
       </form>
     </div>
   </div>
@@ -627,7 +664,11 @@
     (function () {
       const STORAGE_KEY = 'journal_366_obsidian_v1';
       const PASSCODE_KEY = 'journal_366_passcode_v1';
+      const BIO_CRED_KEY = 'journal_366_bio_cred_v1';
       const DRAFTS_KEY = 'journal_366_drafts_v1';
+      const LAST_BACKUP_KEY = 'journal_366_last_backup_v1';
+      const FIRST_ENTRY_KEY = 'journal_366_first_entry_v1';
+      const BACKUP_REMINDER_DAYS = 14;
 
       // 366 days (leap year: 01-01 .. 12-31 including 02-29)
       const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -792,6 +833,44 @@
       function saveDrafts(drafts) {
         try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts)); } catch (e) {}
       }
+      function getBioCredId() {
+        try { return localStorage.getItem(BIO_CRED_KEY) || ''; } catch (e) { return ''; }
+      }
+      function setBioCredId(id) {
+        try {
+          if (id) localStorage.setItem(BIO_CRED_KEY, id);
+          else localStorage.removeItem(BIO_CRED_KEY);
+        } catch (e) {}
+      }
+      function getLastBackupTs() {
+        try { return Number(localStorage.getItem(LAST_BACKUP_KEY) || '0'); } catch (e) { return 0; }
+      }
+      function markBackupDone() {
+        try { localStorage.setItem(LAST_BACKUP_KEY, String(Date.now())); } catch (e) {}
+        updateBackupReminderUI();
+      }
+      function getFirstEntryTs() {
+        try { return Number(localStorage.getItem(FIRST_ENTRY_KEY) || '0'); } catch (e) { return 0; }
+      }
+      function ensureFirstEntryTs() {
+        try {
+          if (!localStorage.getItem(FIRST_ENTRY_KEY)) {
+            localStorage.setItem(FIRST_ENTRY_KEY, String(Date.now()));
+          }
+        } catch (e) {}
+      }
+      function b64ToUint8(b64) {
+        const bin = atob(b64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+      }
+      function uint8ToB64(buf) {
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
 
       const state = {
         files: loadFiles(),
@@ -906,10 +985,144 @@
 
       function updateLockUI() {
         const hasCode = !!getPasscode();
+        const hasBio = !!getBioCredId();
         $('btn-toggle-lock').classList.toggle('hidden', !hasCode);
         $('btn-toggle-lock').classList.toggle('flex', hasCode);
-        $('lock-status-label').textContent = hasCode ? 'ON' : 'OFF';
+        $('lock-status-label').textContent = hasCode ? (hasBio ? 'Face ID + 4桁' : '4桁パスコード') : 'OFF';
         $('btn-clear-passcode').classList.toggle('hidden', !hasCode);
+        $('biometric-row').classList.toggle('hidden', !hasCode);
+        $('biometric-status-text').textContent = hasBio ? 'Face ID / 生体認証: 有効' : 'Face ID / 生体認証: 未登録';
+        $('btn-toggle-biometric').textContent = hasBio ? '解除する' : '登録する';
+        $('btn-faceid-unlock').classList.toggle('hidden', !(hasCode && hasBio));
+        if (window.lucide) lucide.createIcons();
+      }
+
+      let reminderDismissedSession = false;
+      function updateBackupReminderUI() {
+        const lastTs = getLastBackupTs();
+        if (lastTs > 0) {
+          const dt = new Date(lastTs);
+          $('last-backup-label').textContent = `最終保存: ${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        } else {
+          $('last-backup-label').textContent = '最終保存: 未実施';
+        }
+
+        const stats = computeStats();
+        const bar = $('backup-reminder-bar');
+        if (reminderDismissedSession || stats.totalEntries === 0) {
+          bar.classList.add('hidden');
+          return;
+        }
+        const refTs = lastTs > 0 ? lastTs : getFirstEntryTs();
+        if (!refTs) {
+          bar.classList.add('hidden');
+          return;
+        }
+        const elapsedDays = Math.floor((Date.now() - refTs) / (86400 * 1000));
+        if (elapsedDays >= BACKUP_REMINDER_DAYS) {
+          $('backup-reminder-text').textContent = lastTs > 0
+            ? `前回のバックアップから ${elapsedDays}日 経過しています`
+            : `記録を始めて ${elapsedDays}日 経ちました。iCloudへバックアップしましょう`;
+          bar.classList.remove('hidden');
+          if (window.lucide) lucide.createIcons();
+        } else {
+          bar.classList.add('hidden');
+        }
+      }
+
+      async function performOneTapBackup() {
+        if (state.dirHandle) {
+          let n = 0;
+          for (const md of ALL_366) {
+            if (state.files[md] && Object.keys(state.files[md]).length > 0) {
+              await syncDayToDir(md);
+              n++;
+            }
+          }
+          markBackupDone();
+          showToast(`iCloudフォルダへ ${n}ファイル同期しました`);
+          return;
+        }
+        const list = ALL_366.map(md => ({
+          name: `Journal366/${md}.md`,
+          content: serializeMD(md, state.files[md] || {})
+        }));
+        downloadBlob(buildZip(list), `Journal366-backup-${TODAY_Y}-${TODAY_MD}.zip`);
+        markBackupDone();
+        showToast('全366ファイルをバックアップしました');
+      }
+
+      function showLockScreen(autoTryFaceId) {
+        if (!getPasscode()) return;
+        $('unlock-input').value = '';
+        $('unlock-error').classList.add('hidden');
+        $('lock-screen').classList.remove('hidden');
+        updateLockUI();
+        if (autoTryFaceId && getBioCredId()) {
+          setTimeout(() => tryBiometricUnlock(true), 250);
+        } else {
+          setTimeout(() => $('unlock-input').focus(), 40);
+        }
+      }
+
+      async function registerBiometric() {
+        if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
+          showToast('この環境ではFace ID登録に対応していません（GitHub PagesをSafariで開いてお試しください）');
+          return;
+        }
+        try {
+          const challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+          const userId = new Uint8Array(16);
+          crypto.getRandomValues(userId);
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: '366 JOURNAL', id: window.location.hostname || 'localhost' },
+              user: { id: userId, name: 'owner', displayName: '366 Journal Owner' },
+              pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+              timeout: 60000
+            }
+          });
+          if (cred && cred.rawId) {
+            setBioCredId(uint8ToB64(cred.rawId));
+            updateLockUI();
+            showToast('Face ID / 生体認証を登録しました');
+          }
+        } catch (err) {
+          if (err && err.name !== 'NotAllowedError') {
+            showToast('Face ID登録はGitHub Pages（HTTPS）上のSafariで利用できます');
+          }
+        }
+      }
+
+      async function tryBiometricUnlock(silent) {
+        const credId = getBioCredId();
+        if (!credId || !window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.get) {
+          if (!silent) showToast('パスコードで解除してください');
+          return;
+        }
+        try {
+          const challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              allowCredentials: [{ id: b64ToUint8(credId), type: 'public-key' }],
+              userVerification: 'required',
+              timeout: 60000
+            }
+          });
+          if (assertion) {
+            $('lock-screen').classList.add('hidden');
+            showToast('ロックを解除しました');
+          }
+        } catch (err) {
+          if (!silent && err && err.name !== 'NotAllowedError') {
+            showToast('Face IDに失敗しました。パスコードで解除できます');
+          }
+        }
       }
 
       function updateSyncUI() {
@@ -1621,7 +1834,9 @@
         });
         state.files[md][yr].paragraphs.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 
+        ensureFirstEntryTs();
         saveFiles(state.files);
+        updateBackupReminderUI();
         delete state.drafts[md];
         saveDrafts(state.drafts);
         await syncDayToDir(md);
@@ -1897,6 +2112,12 @@
         }
       });
 
+      $('btn-one-tap-backup').addEventListener('click', performOneTapBackup);
+      $('btn-dismiss-reminder').addEventListener('click', () => {
+        reminderDismissedSession = true;
+        $('backup-reminder-bar').classList.add('hidden');
+      });
+
       $('btn-sync-folder-now').addEventListener('click', async () => {
         if (!state.dirHandle) return;
         let n = 0;
@@ -1906,6 +2127,7 @@
             n++;
           }
         }
+        markBackupDone();
         showToast(`${n}ファイルを同期しました`);
       });
 
@@ -1914,7 +2136,8 @@
           name: `Journal366/${md}.md`,
           content: serializeMD(md, state.files[md] || {})
         }));
-        downloadBlob(buildZip(list), 'Journal366-all-files.zip');
+        downloadBlob(buildZip(list), `Journal366-backup-${TODAY_Y}-${TODAY_MD}.zip`);
+        markBackupDone();
         showToast('全366ファイルをZIP書き出ししました');
       });
 
@@ -1952,14 +2175,30 @@
       });
       $('btn-clear-passcode').addEventListener('click', () => {
         setPasscode('');
+        setBioCredId('');
         updateLockUI();
-        showToast('パスコードを解除しました');
+        showToast('ロック設定を解除しました');
       });
-      $('btn-toggle-lock').addEventListener('click', () => {
-        $('unlock-input').value = '';
-        $('unlock-error').classList.add('hidden');
-        $('lock-screen').classList.remove('hidden');
-        setTimeout(() => $('unlock-input').focus(), 40);
+      $('btn-toggle-biometric').addEventListener('click', () => {
+        if (getBioCredId()) {
+          setBioCredId('');
+          updateLockUI();
+          showToast('Face ID登録を解除しました');
+        } else {
+          registerBiometric();
+        }
+      });
+      $('btn-faceid-unlock').addEventListener('click', () => tryBiometricUnlock(false));
+      $('btn-toggle-lock').addEventListener('click', () => showLockScreen(false));
+
+      // Re-lock automatically if app returns from background after 60s
+      let hiddenAt = 0;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          hiddenAt = Date.now();
+        } else if (getPasscode() && hiddenAt && Date.now() - hiddenAt > 60000) {
+          showLockScreen(true);
+        }
       });
       $('unlock-form').addEventListener('submit', e => {
         e.preventDefault();
@@ -2008,7 +2247,11 @@
       updateHeaderMeta();
       updateSyncUI();
       updateLockUI();
+      updateBackupReminderUI();
       switchTab('day');
+      if (getPasscode()) {
+        showLockScreen(true);
+      }
     })();
   </script>
 </body>
